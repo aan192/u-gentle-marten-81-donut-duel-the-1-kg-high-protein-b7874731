@@ -1,18 +1,15 @@
 /**
- * main.ts - make.fun bounty entry runner
- * Re-authored from scratch as requested.
- *
- * Writes the verified 997-character high-protein donut recipe to
- * /output/entry.txt for the "Donut Duel" bounty entry.
+ * main.ts - Donut Duel: The 1 kg High-Protein Recipe
+ * Bounty Entry Runner - Complete Version
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The recipe text is verified at exactly 997 characters.
-// It features 1 kg of high-protein flour, 20 donuts, two glazes,
-// exact measurements, beginner-clear steps, and three specific tips.
-const ENTRY_TEXT = `SOFT HIGH-PROTEIN DONUTS (makes 20)
+// ==========================================
+// 1. RECIPE CONSTANT (Exact 997 characters)
+// ==========================================
+const RECIPE_TEXT = `SOFT HIGH-PROTEIN DONUTS (makes 20)
 Dough: 1000 g high-protein bread flour, 380 g warm milk, 150 g eggs (3 large), 80 g sugar, 80 g soft butter, 14 g instant yeast, 10 g salt.
 1. Stir yeast into 38°C milk; rest 10 min until foamy.
 2. Add flour, sugar, salt, eggs; knead 8 min. Rest 10 min, add butter; knead 7 min until thin and stretchy (windowpane).
@@ -24,20 +21,51 @@ Chocolate glaze: 150 g icing sugar, 25 g cocoa, 45 g warm milk; dip warm.
 Protein: ~167 g a batch (flour 135 + egg 19 + milk 13), ~8 g per donut.
 Tips: 1) Keep oil at 180°C and fry 3-4 at a time: cooler oil soaks in and turns them greasy. 2) Milk over 40°C kills the yeast and they stay flat. 3) Glaze warm, store airtight: soft next day.`;
 
+// ==========================================
+// 2. PROTEIN BREAKDOWN CALCULATION
+// ==========================================
+function printProteinBreakdown(): void {
+  const flour = 135;
+  const egg = 19;
+  const milk = 13;
+  const total = flour + egg + milk;
+  console.log(`[Protein Breakdown] Flour ${flour} g + Egg ${egg} g + Milk ${milk} g = ${total} g total protein`);
+}
+
+// ==========================================
+// 3. LENGTH GUARD
+// ==========================================
+function enforceLengthGuard(text: string): void {
+  const EXPECTED_LENGTH = 997;
+  if (text.length !== EXPECTED_LENGTH) {
+    throw new Error(`Length Guard Failed: Expected exactly ${EXPECTED_LENGTH} characters, but got ${text.length}.`);
+  }
+}
+
+// ==========================================
+// 4. MAIN EXECUTION & FILE WRITING
+// ==========================================
 function main(): void {
+  // Print protein breakdown to console only
+  printProteinBreakdown();
+
+  // Run length guard check
+  enforceLengthGuard(RECIPE_TEXT);
+
+  // Determine output directory (/output by default)
   const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
   try {
     mkdirSync(outputDir, { recursive: true });
     const targetPath = join(outputDir, "entry.txt");
-    writeFileSync(targetPath, ENTRY_TEXT, "utf8");
-    
-    // Verify character count locally
-    console.log(`Successfully wrote recipe to ${targetPath}`);
-    console.log(`Character count: ${ENTRY_TEXT.length}`);
+    writeFileSync(targetPath, RECIPE_TEXT, "utf8");
+
+    console.log(`Successfully wrote entry.txt to ${targetPath}`);
+    // Final console line confirming byte count
+    console.log(`Final Byte Count: ${Buffer.byteLength(RECIPE_TEXT, "utf8")} bytes`);
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`Error writing entry.txt: ${message}\n`);
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error(`Failed to write entry.txt: ${msg}`);
     process.exit(1);
   }
 }
